@@ -1,0 +1,103 @@
+<body>
+  
+  <!-- 11. Contadores del inventario -->
+  <div>
+    <p>Total de productos: {{ totalProductos }}</p>
+    <p>Productos disponibles: {{ productosDisponibles }}</p>
+    <p>Productos agotados: {{ productosAgotados }}</p>
+  </div>
+
+  <!-- 2. Buscador de productos -->
+  <div>
+    <label for="buscador">Buscar producto: </label>
+    <input 
+      id="buscador" 
+      type="text" 
+      name="terminoBusqueda" 
+      [(ngModel)]="terminoBusqueda" 
+      placeholder="Escribe aqui."
+    />
+    <p>Busqueda actual: <strong>{{ terminoBusqueda }}</strong></p>
+  </div>
+
+  <button (click)="verProductos()">
+    Ver productos
+  </button>
+ 
+  <button (click)="ocultarProductos()">
+    Ocultar productos
+  </button>
+ 
+  <!-- Lista de productos filtrados -->
+  <div *ngIf="controlVisibilidad; else ocultar">
+    
+    <!-- 13. Mensaje si no hay resultados -->
+    <p *ngIf="productosFiltrados.length === 0">
+      No se encontraron productos.
+    </p>
+
+    <ul>
+      <!-- Se usa el index dentro de *ngFor -->
+      <li *ngFor="let producto of productosFiltrados; let i = index">
+        <h3>{{ i + 1 }}. {{ producto.nombre }}</h3>
+        <p><strong>Categoría:</strong> {{ producto.categoria || 'Sin categoría' }}</p>
+        <p><strong>Precio:</strong> Q{{ producto.precio }}</p>
+        <p><strong>Stock:</strong> {{ producto.stock }}</p>
+        
+        <!-- 5. Estado del stock -->
+        <p>
+          <strong>Estado de stock: </strong>
+          <span *ngIf="producto.stock > 3">Stock suficiente</span>
+          <span *ngIf="producto.stock > 0 && producto.stock <= 3">Pocas unidades</span>
+          <span *ngIf="producto.stock === 0">Agotado</span>
+        </p>
+
+        <!-- 6. Estado activo del producto -->
+        <p>
+          <strong>Estado: </strong>
+          <span *ngIf="producto.activo === 'si'">Producto activo</span>
+          <span *ngIf="producto.activo !== 'si'">Producto deshabilitado</span>
+        </p>
+
+        <!-- 8, 9 y 10. Botones de stock con Property Binding [disabled] -->
+        <div>
+          <button 
+            (click)="aumentarStock(producto)" 
+            [disabled]="producto.activo !== 'si'">
+            + Stock
+          </button>
+          
+          <button 
+            (click)="disminuirStock(producto)" 
+            [disabled]="producto.stock === 0 || producto.activo !== 'si'">
+            - Stock
+          </button>
+        </div>
+
+        <!-- 7. Botón Ver detalle -->
+        <button (click)="seleccionarProducto(producto)">
+          Ver detalle
+        </button>
+        
+        <hr>
+      </li>
+    </ul>
+  </div>
+ 
+  <ng-template #ocultar>
+  </ng-template>
+
+  <!-- 7. Sección de Producto seleccionado -->
+  <div *ngIf="productoSeleccionado">
+    <h2>Producto seleccionado</h2>
+    <p><strong>Nombre:</strong> {{ productoSeleccionado.nombre }}</p>
+    <p><strong>Categoría:</strong> {{ productoSeleccionado.categoria || 'Sin categoría' }}</p>
+    <p><strong>Precio:</strong> Q{{ productoSeleccionado.precio }}</p>
+    <p><strong>Stock:</strong> {{ productoSeleccionado.stock }}</p>
+    <p>
+      <strong>Estado: </strong>
+      <span *ngIf="productoSeleccionado.activo === 'si'">Producto activo</span>
+      <span *ngIf="productoSeleccionado.activo !== 'si'">Producto deshabilitado</span>
+    </p>
+  </div>
+</body>
